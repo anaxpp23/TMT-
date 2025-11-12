@@ -52,19 +52,35 @@
       font-size: 24px;
       margin-top: 20px;
     }
+    input {
+      padding: 8px;
+      font-size: 16px;
+      margin: 5px;
+      width: 200px;
+    }
   </style>
 </head>
 <body>
   <header>
     <h1>Teste de Trilhas - TMT-A e TMT-B</h1>
-    <p>Escolha uma versão do teste para iniciar</p>
+    <p>Preencha seus dados e escolha uma versão do teste para iniciar</p>
   </header>
 
   <div class="container">
+    <div id="identificacao">
+      <input type="text" id="nome" placeholder="Nome"><br>
+      <input type="number" id="idade" placeholder="Idade"><br><br>
+    </div>
+
     <button onclick="startTest('A')">Iniciar TMT-A</button>
     <button onclick="startTest('B')">Iniciar TMT-B</button>
     <div id="timer">Tempo: 0s</div>
     <div id="testArea"></div>
+    <div id="resultado"></div>
+    <br>
+    <a id="formLink" href="#" target="_blank">
+      <button id="enviarBtn" style="display:none;">Enviar resultado</button>
+    </a>
   </div>
 
   <script>
@@ -73,18 +89,32 @@
     let currentIndex = 0;
     let startTime, timerInterval;
     let currentSequence = [];
+    let tipoTeste = "";
 
     const testArea = document.getElementById("testArea");
     const timerDisplay = document.getElementById("timer");
+    const resultado = document.getElementById("resultado");
+    const enviarBtn = document.getElementById("enviarBtn");
+    const formLink = document.getElementById("formLink");
 
     function shuffle(array) {
       return array.sort(() => Math.random() - 0.5);
     }
 
-    function startTest(type) {
+    function startTest(tipo) {
+      const nome = document.getElementById("nome").value;
+      const idade = document.getElementById("idade").value;
+      if (!nome || !idade) {
+        alert("Por favor, preencha nome e idade antes de iniciar.");
+        return;
+      }
+
+      tipoTeste = tipo;
       testArea.innerHTML = "";
+      resultado.innerHTML = "";
+      enviarBtn.style.display = "none";
       currentIndex = 0;
-      currentSequence = type === "A" ? sequenceA : sequenceB;
+      currentSequence = tipo === "A" ? sequenceA : sequenceB;
       const shuffled = shuffle([...currentSequence]);
       shuffled.forEach(item => {
         const circle = document.createElement("div");
@@ -105,7 +135,14 @@
         if (currentIndex === currentSequence.length) {
           clearInterval(timerInterval);
           const totalTime = Math.floor((Date.now() - startTime) / 1000);
-          alert("Teste concluído! Tempo total: " + totalTime + " segundos.");
+          const nome = document.getElementById("nome").value;
+          const idade = document.getElementById("idade").value;
+          resultado.innerHTML = `Teste concluído!<br>Nome: ${nome}<br>Idade: ${idade}<br>Tempo: ${totalTime} segundos<br>Versão: TMT-${tipoTeste}`;
+
+          // Link para seu Google Formulário com parâmetros preenchidos
+          const baseForm = "https://docs.google.com/forms/d/e/1FAIpQLSemaUeqtK1nr9oWUARW3OWDzp5HHkU6dP58jXJPuAz0-d_vvw/viewform";
+          formLink.href = baseForm;
+          enviarBtn.style.display = "inline-block";
         }
       } else {
         element.classList.add("wrong");
