@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Teste de Trilhas - TMT-A e TMT-B</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f0f0;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background-color: #2c3e50;
+      color: white;
+      padding: 20px;
+    }
+    .container {
+      margin: 30px auto;
+      max-width: 800px;
+    }
+    .circle {
+      display: inline-block;
+      width: 60px;
+      height: 60px;
+      line-height: 60px;
+      margin: 10px;
+      border-radius: 50%;
+      background-color: #3498db;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .circle.correct {
+      background-color: #2ecc71;
+    }
+    .circle.wrong {
+      background-color: #e74c3c;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 18px;
+      margin: 10px;
+      background-color: #27ae60;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    #timer {
+      font-size: 24px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Teste de Trilhas - TMT-A e TMT-B</h1>
+    <p>Escolha uma versão do teste para iniciar</p>
+  </header>
+
+  <div class="container">
+    <button onclick="startTest('A')">Iniciar TMT-A</button>
+    <button onclick="startTest('B')">Iniciar TMT-B</button>
+    <div id="timer">Tempo: 0s</div>
+    <div id="testArea"></div>
+  </div>
+
+  <script>
+    const sequenceA = ["1", "2", "3", "4", "5", "6", "7", "8"];
+    const sequenceB = ["1", "A", "2", "B", "3", "C", "4", "D", "5", "E", "6", "F", "7", "G", "8", "H"];
+    let currentIndex = 0;
+    let startTime, timerInterval;
+    let currentSequence = [];
+
+    const testArea = document.getElementById("testArea");
+    const timerDisplay = document.getElementById("timer");
+
+    function shuffle(array) {
+      return array.sort(() => Math.random() - 0.5);
+    }
+
+    function startTest(type) {
+      testArea.innerHTML = "";
+      currentIndex = 0;
+      currentSequence = type === "A" ? sequenceA : sequenceB;
+      const shuffled = shuffle([...currentSequence]);
+      shuffled.forEach(item => {
+        const circle = document.createElement("div");
+        circle.className = "circle";
+        circle.textContent = item;
+        circle.onclick = () => handleClick(circle, item);
+        testArea.appendChild(circle);
+      });
+      startTime = Date.now();
+      clearInterval(timerInterval);
+      timerInterval = setInterval(updateTimer, 1000);
+    }
+
+    function handleClick(element, value) {
+      if (value === currentSequence[currentIndex]) {
+        element.classList.add("correct");
+        currentIndex++;
+        if (currentIndex === currentSequence.length) {
+          clearInterval(timerInterval);
+          const totalTime = Math.floor((Date.now() - startTime) / 1000);
+          alert("Teste concluído! Tempo total: " + totalTime + " segundos.");
+        }
+      } else {
+        element.classList.add("wrong");
+      }
+    }
+
+    function updateTimer() {
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      timerDisplay.textContent = "Tempo: " + elapsed + "s";
+    }
+  </script>
+</body>
+</html>
